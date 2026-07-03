@@ -1,4 +1,4 @@
-package com.max.gymlog.dto;
+package com.max.gymlog.dto.user;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -9,6 +9,8 @@ public class UpdateUserRequest {
     private String username;
     @NotBlank(message = "email can't be empty")
     private String email;
+
+    public UpdateUserRequest() {}
 
     public UpdateUserRequest(String username, String email) {
         this.username = username;

@@ -21,7 +21,7 @@ public class AuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
-        if(PUBLIC_PATHS.contains(path)) {
+        if (isPublicPath(path)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -45,5 +45,31 @@ public class AuthFilter extends OncePerRequestFilter {
             "/auth/login",
             "/auth/register"
     );
+
+    private static final Set<String> PUBLIC_EXACT_PATHS = Set.of(
+            "/",
+            "/index.html",
+            "/error",
+            "/favicon.ico"
+    );
+
+    private static final Set<String> PUBLIC_PREFIXES = Set.of(
+            "/css/",
+            "/js/",
+            "/images/",
+            "/assets/"
+    );
+
+    private boolean isPublicPath(String path) {
+        if (PUBLIC_PATHS.contains(path) || PUBLIC_EXACT_PATHS.contains(path)) {
+            return true;
+        }
+        for (String prefix : PUBLIC_PREFIXES) {
+            if (path.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
 

@@ -10,5 +10,6 @@ import java.util.List;
 public interface WorkoutRepository extends JpaRepository<Workout, Long> {
     List<Workout> findAllByUser(User user);
     List<Workout> findByUserAndWorkoutDate(User user, LocalDate workoutDate);
-    List<Workout> findByUserAndWorkoutName(User user, String workoutName);
+    List<Workout> findByUserAndWorkoutType(User user, String workoutType);
+
 }

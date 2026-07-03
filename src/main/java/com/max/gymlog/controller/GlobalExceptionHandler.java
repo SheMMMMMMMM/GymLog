@@ -1,8 +1,7 @@
 package com.max.gymlog.controller;
 
 import com.max.gymlog.dto.ErrorResponse;
-import com.max.gymlog.exception.EmailAlreadyExistsException;
-import com.max.gymlog.exception.UserNotFoundException;
+import com.max.gymlog.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +21,27 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleUserNotFound(UserNotFoundException ex) {
+        log.warn(ex.getMessage());
+        return new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now());
+    }
+
+    @ExceptionHandler(WorkoutNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleWorkoutNotFoundException(WorkoutNotFoundException ex) {
+        log.warn(ex.getMessage());
+        return new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now());
+    }
+
+    @ExceptionHandler(ExerciseNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleExerciseNotFoundException(ExerciseNotFoundException ex) {
+        log.warn(ex.getMessage());
+        return new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now());
+    }
+
+    @ExceptionHandler(ExerciseSetNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleExerciseSetNotFoundException(ExerciseSetNotFoundException ex) {
         log.warn(ex.getMessage());
         return new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), LocalDateTime.now());
     }

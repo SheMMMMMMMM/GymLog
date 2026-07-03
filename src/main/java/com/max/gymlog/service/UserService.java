@@ -1,7 +1,7 @@
 package com.max.gymlog.service;
 
 import com.max.gymlog.dto.RegisterRequest;
-import com.max.gymlog.dto.UpdateUserRequest;
+import com.max.gymlog.dto.user.UpdateUserRequest;
 import com.max.gymlog.entity.Role;
 import com.max.gymlog.entity.User;
 import com.max.gymlog.exception.EmailAlreadyExistsException;
@@ -30,8 +30,7 @@ public class UserService{
         }
         String hash = passwordEncoder.encode(req.getPassword());
         User user = new User(req.getUsername(), req.getEmail(), hash, Role.USER);
-        userRepository.save(user);
-        return user;
+        return userRepository.save(user);
     }
     public User getById(Long id){
         return userRepository.findById(id)

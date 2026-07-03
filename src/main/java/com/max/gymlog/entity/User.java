@@ -16,6 +16,7 @@ public class User {
     @Column(nullable = false)
     private String username;
 
+    @Setter
     @Column(nullable = false, unique = true) // налаштовує колонку на не нуль і унікальний
     private String email;
 

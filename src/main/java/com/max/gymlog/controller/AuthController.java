@@ -5,16 +5,14 @@ import com.max.gymlog.dto.RegisterRequest;
 import com.max.gymlog.dto.TokenResponse;
 import com.max.gymlog.service.AuthService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
+@RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
-
-    public AuthController(AuthService authService) {
-        this.authService = authService;
-    }
 
     @PostMapping("/register")
     public void register (@Valid @RequestBody RegisterRequest register) {
