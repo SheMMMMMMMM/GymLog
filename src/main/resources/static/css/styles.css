@@ -78,6 +78,11 @@ button {
   backdrop-filter: blur(18px);
 }
 
+.compact-hero {
+  padding: 22px 24px;
+  margin-bottom: 22px;
+}
+
 .hero-copy h1,
 .auth-intro h2,
 .dashboard-header h2,
@@ -162,11 +167,10 @@ button {
 }
 
 .auth-grid {
-  grid-template-columns: minmax(0, 1fr) 460px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
 }
 
-.auth-intro,
 .auth-card,
 .dashboard-header,
 .stat-card,
@@ -234,6 +238,32 @@ button {
 .entity-form {
   display: grid;
   gap: 16px;
+}
+
+.dashboard-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+}
+
+.dashboard-tab {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dashboard-tab.active {
+  color: var(--text);
+  border-color: rgba(125, 226, 199, 0.25);
+  background: rgba(125, 226, 199, 0.12);
+}
+
+.dashboard-view {
+  display: grid;
+  gap: 20px;
 }
 
 .form-grid {

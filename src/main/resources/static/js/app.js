@@ -11,6 +11,7 @@ const state = {
   currentUser: null,
   workouts: [],
   filterDate: localStorage.getItem(STORAGE_KEYS.filterDate) || '',
+  activeDashboardTab: 'workouts',
   authMode: 'login',
   modalType: null,
   modalItem: null,
@@ -43,16 +44,19 @@ function cacheDom() {
     loginForm: document.getElementById('loginForm'),
     registerForm: document.getElementById('registerForm'),
     logoutButton: document.getElementById('logoutButton'),
+    workoutsTab: document.getElementById('workoutsTab'),
+    profileTab: document.getElementById('profileTab'),
+    workoutsView: document.getElementById('workoutsView'),
+    profileView: document.getElementById('profileView'),
     dashboardTitle: document.getElementById('dashboardTitle'),
     dashboardSubtitle: document.getElementById('dashboardSubtitle'),
-    sessionState: document.getElementById('sessionState'),
     currentProfileUsername: document.getElementById('currentProfileUsername'),
     currentProfileEmail: document.getElementById('currentProfileEmail'),
     currentProfileId: document.getElementById('currentProfileId'),
     editProfileButton: document.getElementById('editProfileButton'),
     totalWorkouts: document.getElementById('totalWorkouts'),
     selectedUserName: document.getElementById('selectedUserName'),
-    totalUsers: document.getElementById('totalUsers'),
+    trainingMinutes: document.getElementById('trainingMinutes'),
     latestWorkoutDate: document.getElementById('latestWorkoutDate'),
     workoutDateFilter: document.getElementById('workoutDateFilter'),
     refreshButton: document.getElementById('refreshButton'),
@@ -78,6 +82,8 @@ function bindEvents() {
   dom.loginForm.addEventListener('submit', handleLoginSubmit);
   dom.registerForm.addEventListener('submit', handleRegisterSubmit);
   dom.logoutButton.addEventListener('click', logout);
+  dom.workoutsTab.addEventListener('click', () => setDashboardTab('workouts'));
+  dom.profileTab.addEventListener('click', () => setDashboardTab('profile'));
   dom.refreshButton.addEventListener('click', refreshData);
   dom.clearFilterButton.addEventListener('click', clearFilter);
   dom.editProfileButton.addEventListener('click', handleEditProfile);
@@ -106,6 +112,14 @@ function showAuthView() {
 function showDashboardView() {
   dom.authView.classList.add('hidden');
   dom.dashboardView.classList.remove('hidden');
+}
+
+function setDashboardTab(tab) {
+  state.activeDashboardTab = tab;
+  dom.workoutsTab.classList.toggle('active', tab === 'workouts');
+  dom.profileTab.classList.toggle('active', tab === 'profile');
+  dom.workoutsView.classList.toggle('hidden', tab !== 'workouts');
+  dom.profileView.classList.toggle('hidden', tab !== 'profile');
 }
 
 function applyDefaultDate() {
@@ -224,6 +238,7 @@ async function handleRegisterSubmit(event) {
 
 async function bootstrapSession() {
   showDashboardView();
+  setDashboardTab('workouts');
   setMessage(dom.dashboardMessage, 'Loading your workspace...', 'info');
 
   try {
@@ -242,22 +257,11 @@ async function refreshData(options = {}) {
     setMessage(dom.dashboardMessage, 'Refreshing data...', 'info');
   }
 
-  const users = await api('/users');
-  const allUsers = Array.isArray(users) ? users : [];
-  const currentUser = allUsers.find((user) => user.email === state.email);
-  if (!currentUser) {
-    throw new Error('Your account was not found. Please log in again.');
+  state.currentUser = await api('/api/users/me');
+  if (state.email !== state.currentUser.email) {
+    state.email = state.currentUser.email;
+    persistSession();
   }
-
-  state.currentUser = currentUser;
-  if (!state.currentUser) {
-    state.currentUser = null;
-    state.workouts = [];
-    renderDashboard();
-    setMessage(dom.dashboardMessage, 'No users are available yet.', 'info');
-    return;
-  }
-
   state.workouts = await loadWorkoutsForCurrentUser();
   renderDashboard();
 
@@ -271,29 +275,27 @@ async function loadWorkoutsForCurrentUser() {
     return [];
   }
   if (state.filterDate) {
-    return await api(`/users/${state.currentUser.id}/workouts/day?workoutDate=${encodeURIComponent(state.filterDate)}`);
+    return await api(`/api/users/me/workouts/day?workoutDate=${encodeURIComponent(state.filterDate)}`);
   }
-  return await api(`/users/${state.currentUser.id}/workouts`);
+  return await api('/api/users/me/workouts');
 }
 
 function renderDashboard() {
   renderStats();
   renderWorkouts();
   renderProfileCard();
-  const selectedUser = getSelectedUser();
   dom.dashboardTitle.textContent = state.currentUser
     ? `Welcome back, ${state.currentUser.username}`
     : 'Your training workspace';
-  dom.dashboardSubtitle.textContent = selectedUser
-    ? `Viewing workouts for ${selectedUser.username}.`
+  dom.dashboardSubtitle.textContent = state.currentUser
+    ? `Viewing workouts for ${state.currentUser.username}.`
     : 'No user selected.';
-  dom.sessionState.textContent = state.token ? 'Active' : 'Missing';
   dom.workoutScope.textContent = state.currentUser ? `Profile: ${state.currentUser.username}` : 'No profile loaded';
 }
 
 function renderStats() {
   dom.totalWorkouts.textContent = String(state.workouts.length);
-  dom.totalUsers.textContent = state.currentUser ? '1' : '0';
+  dom.trainingMinutes.textContent = String(state.workouts.reduce((sum, workout) => sum + Number(workout.durationMinutes || 0), 0));
   dom.selectedUserName.textContent = state.currentUser?.username || '-';
 
   if (!state.workouts.length) {
@@ -359,6 +361,7 @@ function handleEditProfile() {
   if (!state.currentUser) {
     return;
   }
+  setDashboardTab('profile');
   openModal('user', state.currentUser);
 }
 
@@ -375,11 +378,10 @@ async function handleWorkoutCreateSubmit(event) {
     workoutDescription: formData.get('workoutDescription'),
     workoutDate: formData.get('workoutDate'),
     durationMinutes: Number(formData.get('durationMinutes')),
-    userId: state.currentUser.id,
   };
 
   try {
-    await api('/workouts', {
+    await api('/api/workouts', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -502,7 +504,7 @@ async function handleModalSubmit(event) {
         workoutDate: dom.modalFields.querySelector('input[name="workoutDate"]').value,
         durationMinutes: Number(dom.modalFields.querySelector('input[name="durationMinutes"]').value),
       };
-      await api(`/workouts/${state.modalItem.id}`, {
+      await api(`/api/workouts/${state.modalItem.id}`, {
         method: 'PUT',
         body: JSON.stringify(payload),
       });
@@ -517,17 +519,13 @@ async function handleModalSubmit(event) {
         username: dom.modalFields.querySelector('input[name="username"]').value,
         email: dom.modalFields.querySelector('input[name="email"]').value,
       };
-      await api(`/users/${state.modalItem.id}`, {
+      await api('/api/users/me', {
         method: 'PUT',
         body: JSON.stringify(payload),
       });
       closeModal();
-      if (state.currentUser && state.currentUser.id === state.modalItem.id) {
-        state.currentUser.username = payload.username;
-        state.currentUser.email = payload.email;
-        state.email = payload.email;
-        persistSession();
-      }
+      state.email = payload.email;
+      persistSession();
       await refreshData({ quiet: true });
       setMessage(dom.dashboardMessage, 'User updated.', 'success');
     }

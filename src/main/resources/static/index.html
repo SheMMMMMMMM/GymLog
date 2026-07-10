@@ -16,50 +16,15 @@
   <body>
     <div class="backdrop"></div>
     <main class="page-shell">
-      <section class="hero-panel">
+      <section class="hero-panel compact-hero">
         <div class="hero-copy">
           <p class="eyebrow">GymLog</p>
-          <h1>Training records, without the spreadsheet chaos.</h1>
-          <p class="hero-text">
-            A focused dashboard for users, workouts, and daily progress built
-            on top of the existing Spring Boot API.
-          </p>
-        </div>
-        <div class="hero-cards">
-          <article class="feature-card">
-            <span class="feature-label">Auth</span>
-            <strong>Login and register in one place</strong>
-            <p>JWT-like bearer token flow with instant session restore.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-label">Workouts</span>
-            <strong>Create, edit, filter, and delete sessions</strong>
-            <p>View the selected user's training log by day or full history.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-label">Users</span>
-            <strong>Manage the user directory</strong>
-            <p>Quickly update usernames and emails from the same dashboard.</p>
-          </article>
+          <h1>Train, log, and review your sessions.</h1>
+          <p class="hero-text">A private training workspace for one account.</p>
         </div>
       </section>
 
       <section id="authView" class="auth-grid">
-        <div class="auth-intro card-surface">
-          <p class="section-label">Welcome</p>
-          <h2>Track your training with less friction.</h2>
-          <p>
-            Use the login form to enter the app or create a new account and
-            immediately start logging workouts.
-          </p>
-          <div class="mini-pills">
-            <span>Spring Boot</span>
-            <span>REST API</span>
-            <span>Bearer token</span>
-            <span>Responsive UI</span>
-          </div>
-        </div>
-
         <div class="auth-card card-surface">
           <div class="tabs">
             <button id="loginTab" class="tab active" type="button">Login</button>
@@ -106,15 +71,16 @@
             <div id="dashboardMessage" class="form-message subtle-message" aria-live="polite"></div>
           </div>
           <div class="header-actions">
-            <div class="session-chip">
-              <span>Token</span>
-              <strong id="sessionState">Active</strong>
-            </div>
             <button id="logoutButton" class="ghost-button" type="button">Logout</button>
           </div>
         </header>
 
-        <section class="stats-grid">
+        <nav class="dashboard-tabs card-surface" aria-label="Dashboard sections">
+          <button id="workoutsTab" class="dashboard-tab active" type="button">Workouts</button>
+          <button id="profileTab" class="dashboard-tab" type="button">Profile</button>
+        </nav>
+
+        <section class="stats-grid" id="workoutsSummary">
           <article class="stat-card card-surface">
             <span>Total workouts</span>
             <strong id="totalWorkouts">0</strong>
@@ -124,8 +90,8 @@
             <strong id="selectedUserName">-</strong>
           </article>
           <article class="stat-card card-surface">
-            <span>Visible profiles</span>
-            <strong id="totalUsers">0</strong>
+            <span>Total training minutes</span>
+            <strong id="trainingMinutes">0</strong>
           </article>
           <article class="stat-card card-surface">
             <span>Last workout</span>
@@ -133,57 +99,61 @@
           </article>
         </section>
 
-        <section class="controls-row card-surface">
-          <label>
-            Filter by date
-            <input id="workoutDateFilter" type="date" />
-          </label>
-          <div class="control-buttons">
-            <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
-            <button id="clearFilterButton" class="ghost-button" type="button">Clear filter</button>
-          </div>
+        <section id="workoutsView" class="dashboard-view">
+          <section class="controls-row card-surface">
+            <label>
+              Filter by date
+              <input id="workoutDateFilter" type="date" />
+            </label>
+            <div class="control-buttons">
+              <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+              <button id="clearFilterButton" class="ghost-button" type="button">Clear filter</button>
+            </div>
+          </section>
+
+          <section class="content-grid">
+            <article class="card-surface panel">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">Workouts</p>
+                  <h3>Create and manage sessions</h3>
+                </div>
+                <div id="workoutScope" class="scope-badge"></div>
+              </div>
+
+              <form id="workoutForm" class="entity-form">
+                <div class="form-grid">
+                  <label>
+                    Type
+                    <input name="workoutType" type="text" placeholder="Push day" required />
+                  </label>
+                  <label>
+                    Date
+                    <input name="workoutDate" type="date" required />
+                  </label>
+                  <label>
+                    Duration (min)
+                    <input name="durationMinutes" type="number" min="1" step="1" placeholder="60" required />
+                  </label>
+                  <label class="full-width">
+                    Description
+                    <textarea name="workoutDescription" rows="3" placeholder="Notes, intensity, exercises..."></textarea>
+                  </label>
+                </div>
+                <button class="primary-button" type="submit">Save workout</button>
+              </form>
+
+              <div id="workoutList" class="entity-list"></div>
+            </article>
+          </section>
         </section>
 
-        <section class="content-grid">
-          <article class="card-surface panel">
-            <div class="panel-header">
-              <div>
-                <p class="section-label">Workouts</p>
-                <h3>Create and manage sessions</h3>
-              </div>
-              <div id="workoutScope" class="scope-badge"></div>
-            </div>
-
-            <form id="workoutForm" class="entity-form">
-              <div class="form-grid">
-                <label>
-                  Type
-                  <input name="workoutType" type="text" placeholder="Push day" required />
-                </label>
-                <label>
-                  Date
-                  <input name="workoutDate" type="date" required />
-                </label>
-                <label>
-                  Duration (min)
-                  <input name="durationMinutes" type="number" min="1" step="1" placeholder="60" required />
-                </label>
-                <label class="full-width">
-                  Description
-                  <textarea name="workoutDescription" rows="3" placeholder="Notes, intensity, exercises..."></textarea>
-                </label>
-              </div>
-              <button class="primary-button" type="submit">Save workout</button>
-            </form>
-
-            <div id="workoutList" class="entity-list"></div>
-          </article>
-
-          <article class="card-surface panel">
+        <section id="profileView" class="dashboard-view hidden">
+          <article class="card-surface panel profile-panel">
             <div class="panel-header">
               <div>
                 <p class="section-label">Profile</p>
-                <h3>Only your account is available here</h3>
+                <h3>Private account view</h3>
               </div>
               <button id="editProfileButton" class="secondary-button" type="button">Edit profile</button>
             </div>
