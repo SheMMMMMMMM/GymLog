@@ -39,6 +39,7 @@ public class AuthFilter extends OncePerRequestFilter {
             logger.warn("token not valid");
             return;
         }
+        request.setAttribute("authenticatedUserId", userId.get());
         filterChain.doFilter(request, response);
     }
     private static final Set<String> PUBLIC_PATHS = Set.of(

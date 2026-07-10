@@ -24,4 +24,12 @@ public class ExerciseSet {
     @ManyToOne
     @JoinColumn(name = "exercise_id", nullable = false)
     private Exercise exercise;
+
+    public ExerciseSet(Double weight, int repetitions, String description, Exercise exercise) {
+        this.weight = weight;
+        this.repetitions = repetitions;
+        this.description = description;
+        this.exercise = exercise;
+    }
+    protected ExerciseSet() {}
 }

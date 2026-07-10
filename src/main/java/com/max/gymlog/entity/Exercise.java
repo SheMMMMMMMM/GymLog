@@ -23,7 +23,6 @@ public class Exercise {
     private Workout workout;
 
     public Exercise(String name, String description, Workout workout) {
-        this.id = id;
         this.name = name;
         this.description = description;
         this.workout = workout;

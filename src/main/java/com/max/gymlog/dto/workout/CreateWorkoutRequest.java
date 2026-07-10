@@ -21,6 +21,5 @@ public class CreateWorkoutRequest {
     @Positive(message = "Workout duration must be greater than 0")
     private int durationMinutes;
 
-    @NotNull(message = "User id can't be null")
     private Long userId;
 }

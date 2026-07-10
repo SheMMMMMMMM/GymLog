@@ -1,11 +1,11 @@
 package com.max.gymlog.service;
 
-import com.max.gymlog.dto.exerciseSet.ExerciseSetResponse;
+import com.max.gymlog.dto.exerciseSet.CreateExerciseSetRequest;
+import com.max.gymlog.dto.exerciseSet.UpdateExerciseSetRequest;
 import com.max.gymlog.entity.Exercise;
 import com.max.gymlog.entity.ExerciseSet;
 import com.max.gymlog.exception.ExerciseNotFoundException;
 import com.max.gymlog.exception.ExerciseSetNotFoundException;
-import com.max.gymlog.exception.WorkoutNotFoundException;
 import com.max.gymlog.repository.ExerciseRepository;
 import com.max.gymlog.repository.ExerciseSetRepository;
 import lombok.AllArgsConstructor;
@@ -31,40 +31,27 @@ public class ExerciseSetService {
                         new ExerciseNotFoundException("Exercise not found"));
     }
 
-    //public List<ExerciseSetResponse> getAllExerciseSet() {}
+    public ExerciseSet create(CreateExerciseSetRequest request) {
+        Exercise exercise = getExercise(request.getExerciseId());
+        ExerciseSet exerciseSet = new ExerciseSet(request.getWeight(), request.getRepetitions(), request.getDescription(), exercise);
+        return exerciseSetRepository.save(exerciseSet);
+    }
 
-    // TODO ExerciseSet CRUD
-//
-// 1. Реалізувати getAllExerciseSet()
-//    - отримати всі сети з БД
-//    - замапити в ExerciseSetResponse
-//
-// 2. Реалізувати getExerciseSetById(Long id)
-//
-// 3. Реалізувати createExerciseSet(CreateExerciseSetRequest request)
-//    - знайти Exercise по exerciseId
-//    - створити ExerciseSet
-//    - встановити weight
-//    - встановити repetitions
-//    - встановити description
-//    - встановити exercise
-//    - зберегти в БД
-//
-// 4. Реалізувати updateExerciseSet(Long id, UpdateExerciseSetRequest request)
-//    - знайти сет
-//    - оновити поля
-//    - зберегти
-//
-// 5. Реалізувати deleteExerciseSet(Long id)
-//
-// 6. Створити ExerciseSetController
-//    POST   /api/exercise-sets
-//    GET    /api/exercise-sets
-//    GET    /api/exercise-sets/{id}
-//    PUT    /api/exercise-sets/{id}
-//    DELETE /api/exercise-sets/{id}
-//
-// 7. Додати мапінг ExerciseSet -> ExerciseSetResponse
-//
-// 8. Перевірити через Postman всі CRUD операції
+    public List<ExerciseSet> getAllExerciseSetsByExercise(Long exerciseId) {
+        getExercise(exerciseId);
+        return exerciseSetRepository.findAllByExerciseId(exerciseId);
+    }
+
+    public ExerciseSet updateExerciseSet(Long id, UpdateExerciseSetRequest request){
+        ExerciseSet exerciseSet = getExerciseSet(id);
+        exerciseSet.setWeight(request.getWeight());
+        exerciseSet.setRepetitions(request.getRepetitions());
+        exerciseSet.setDescription(request.getDescription());
+        return exerciseSetRepository.save(exerciseSet);
+    }
+
+    public void deleteExerciseSet(Long id){
+        ExerciseSet exerciseSet = getExerciseSet(id);
+        exerciseSetRepository.delete(exerciseSet);
+    }
 }
