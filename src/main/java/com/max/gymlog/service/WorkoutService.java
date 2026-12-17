@@ -4,72 +4,80 @@ import com.max.gymlog.dto.workout.CreateWorkoutRequest;
 import com.max.gymlog.dto.workout.UpdateWorkoutRequest;
 import com.max.gymlog.entity.User;
 import com.max.gymlog.entity.Workout;
+import com.max.gymlog.exception.AccessForbiddenException;
 import com.max.gymlog.exception.UserNotFoundException;
 import com.max.gymlog.exception.WorkoutNotFoundException;
 import com.max.gymlog.repository.UserRepository;
 import com.max.gymlog.repository.WorkoutRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class WorkoutService {
-    private WorkoutRepository workoutRepository;
-    private UserRepository userRepository;
+    private final WorkoutRepository workoutRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    public WorkoutService(WorkoutRepository workoutRepository, UserRepository userRepository) {
-        this.workoutRepository = workoutRepository;
-        this.userRepository = userRepository;
-    }
     private User getUser(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
-    private Workout getWorkout(Long workoutId) {
-        return workoutRepository.findById(workoutId)
+
+    private Workout getOwnedWorkout(Long workoutId, Long currentUserId) {
+        Workout workout = workoutRepository.findById(workoutId)
                 .orElseThrow(() -> new WorkoutNotFoundException("Workout not found"));
+        if (!workout.getUser().getId().equals(currentUserId)) {
+            throw new AccessForbiddenException("You can access only your workouts");
+        }
+        return workout;
     }
-//    create
+
+    @Transactional
     public Workout create(CreateWorkoutRequest request) {
         User user = getUser(request.getUserId());
-        Workout workout = new Workout(request.getWorkoutType(),
-                                      request.getDurationMinutes(),
-                                      request.getWorkoutDate(),
-                                      request.getWorkoutDescription(),
-                                      user);
+        Workout workout = new Workout(request.getWorkoutType(), request.getDurationMinutes(),
+                request.getWorkoutDate(), request.getWorkoutDescription(), user);
         return workoutRepository.save(workout);
     }
 
-//    getById
-    public Workout getById(Long workoutId) {
-        return getWorkout(workoutId);
+    public Workout getById(Long workoutId, Long currentUserId) {
+        return getOwnedWorkout(workoutId, currentUserId);
     }
-//    getAllById
-    public List<Workout> getUserWorkouts(Long userId) {
-        User user = getUser(userId);
-        return workoutRepository.findAllByUser(user);
+
+    public List<Workout> getUserWorkouts(Long userId, Long currentUserId) {
+        ensureSameUser(userId, currentUserId);
+        return workoutRepository.findAllByUserId(userId);
     }
-//    getUserWorkoutsByDay
-    public List<Workout> getUserWorkoutsByDay(Long userId, LocalDate workoutDate) {
+
+    public List<Workout> getUserWorkoutsByDay(Long userId, LocalDate workoutDate, Long currentUserId) {
+        ensureSameUser(userId, currentUserId);
         User user = getUser(userId);
         return workoutRepository.findByUserAndWorkoutDate(user, workoutDate);
     }
-//    updateWorkoutById
-    public Workout updateById(Long workoutId, UpdateWorkoutRequest request) {
-        Workout workout = getWorkout(workoutId);
+
+    private void ensureSameUser(Long requestedUserId, Long currentUserId) {
+        if (!requestedUserId.equals(currentUserId)) {
+            throw new AccessForbiddenException("You can access only your workouts");
+        }
+    }
+
+    @Transactional
+    public Workout updateById(Long workoutId, UpdateWorkoutRequest request, Long currentUserId) {
+        Workout workout = getOwnedWorkout(workoutId, currentUserId);
         workout.setWorkoutType(request.getWorkoutType());
         workout.setDurationMinutes(request.getDurationMinutes());
         workout.setWorkoutDate(request.getWorkoutDate());
         workout.setWorkoutDescription(request.getWorkoutDescription());
         return workoutRepository.save(workout);
     }
-//    deleteWorkout
-    public void deleteById(Long workoutId){
-        Workout workout = getWorkout(workoutId);
-        workoutRepository.delete(workout);
+
+    @Transactional
+    public void deleteById(Long workoutId, Long currentUserId) {
+        workoutRepository.delete(getOwnedWorkout(workoutId, currentUserId));
     }
 }

@@ -6,6 +6,7 @@ import com.max.gymlog.dto.TokenResponse;
 import com.max.gymlog.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,6 +16,7 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
     public void register (@Valid @RequestBody RegisterRequest register) {
         authService.register(register);
     }

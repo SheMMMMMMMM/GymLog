@@ -67,7 +67,7 @@ public class WorkoutController {
 
     @GetMapping("/workouts/{id}") //@PathVariable - достає з {id} переміну id
     public WorkoutResponse getWorkoutById(@PathVariable Long id, HttpServletRequest request) {
-        Workout workout = workoutService.getById(id);
+        Workout workout = workoutService.getById(id, getCurrentUserId(request));
         ensureOwnWorkout(workout, request);
         return toResponse(workout);
     }
@@ -75,7 +75,7 @@ public class WorkoutController {
     @GetMapping("/users/{userId}/workouts")
     public List<WorkoutResponse> getAllUserWorkouts(@PathVariable Long userId, HttpServletRequest request) {
         ensureOwnWorkout(userId, request);
-        List<Workout> workouts = workoutService.getUserWorkouts(userId);
+        List<Workout> workouts = workoutService.getUserWorkouts(userId, getCurrentUserId(request));
         List<WorkoutResponse> list = new ArrayList<>();
         for(Workout workout : workouts) {
             list.add(toResponse(workout));
@@ -92,7 +92,7 @@ public class WorkoutController {
     @GetMapping("/users/{userId}/workouts/day")
     public List<WorkoutResponse> getUserWorkoutsByDay(@PathVariable Long userId, @RequestParam LocalDate workoutDate, HttpServletRequest request) {
         ensureOwnWorkout(userId, request);
-        List<Workout> workouts = workoutService.getUserWorkoutsByDay(userId, workoutDate);
+        List<Workout> workouts = workoutService.getUserWorkoutsByDay(userId, workoutDate, getCurrentUserId(request));
         List<WorkoutResponse> list = new ArrayList<>();
         for(Workout workout : workouts) {
             list.add(toResponse(workout));
@@ -108,17 +108,17 @@ public class WorkoutController {
     @PutMapping("/workouts/{id}")
     @ResponseStatus(HttpStatus.OK)
     public WorkoutResponse updateWorkout(@PathVariable Long id, @Valid @RequestBody UpdateWorkoutRequest updateWorkoutRequest, HttpServletRequest request) {
-        Workout existingWorkout = workoutService.getById(id);
+        Workout existingWorkout = workoutService.getById(id, getCurrentUserId(request));
         ensureOwnWorkout(existingWorkout, request);
-        Workout updatedWorkout = workoutService.updateById(id, updateWorkoutRequest);
+        Workout updatedWorkout = workoutService.updateById(id, updateWorkoutRequest, getCurrentUserId(request));
         return toResponse(updatedWorkout);
     }
     //    deleteWorkout
     @DeleteMapping("/workouts/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id, HttpServletRequest request) {
-        Workout workout = workoutService.getById(id);
+        Workout workout = workoutService.getById(id, getCurrentUserId(request));
         ensureOwnWorkout(workout, request);
-        workoutService.deleteById(id);
+        workoutService.deleteById(id, getCurrentUserId(request));
     }
 }

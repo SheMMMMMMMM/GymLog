@@ -8,7 +8,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface WorkoutRepository extends JpaRepository<Workout, Long> {
-    List<Workout> findAllByUser(User user);
+    List<Workout> findAllByUserId(Long userId);
+    long countByUserId(Long userId);
     List<Workout> findByUserAndWorkoutDate(User user, LocalDate workoutDate);
     List<Workout> findByUserAndWorkoutType(User user, String workoutType);
 

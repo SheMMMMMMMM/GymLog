@@ -58,6 +58,8 @@ public class UserService{
 
         userRepository.delete(user);
     }
-
+    public void testAop() {
+        System.out.println("Executing UserService method...");
+    }
 
 }

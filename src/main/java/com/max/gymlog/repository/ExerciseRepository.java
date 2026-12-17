@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
     List<Exercise> findAllByWorkoutId(Long workoutId);
+    long countAllByWorkoutId(Long workoutId);
 }

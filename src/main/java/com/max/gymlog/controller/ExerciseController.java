@@ -6,15 +6,14 @@ import com.max.gymlog.dto.exercise.UpdateExerciseRequest;
 import com.max.gymlog.dto.exerciseSet.ExerciseSetResponse;
 import com.max.gymlog.entity.Exercise;
 import com.max.gymlog.entity.ExerciseSet;
-import com.max.gymlog.repository.ExerciseRepository;
+import com.max.gymlog.exception.AccessForbiddenException;
 import com.max.gymlog.service.ExerciseService;
 import com.max.gymlog.service.ExerciseSetService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -24,70 +23,51 @@ public class ExerciseController {
     private final ExerciseService exerciseService;
     private final ExerciseSetService exerciseSetService;
 
+    private Long currentUserId(HttpServletRequest request) {
+        Object id = request.getAttribute("authenticatedUserId");
+        if (id instanceof Long userId) return userId;
+        throw new AccessForbiddenException("Access denied");
+    }
+
     private ExerciseResponse toResponse(Exercise exercise) {
-        return new ExerciseResponse(
-                exercise.getId(),
-                exercise.getName(),
-                exercise.getDescription(),
-                exercise.getWorkout().getId()
-        );
+        return new ExerciseResponse(exercise.getId(), exercise.getName(), exercise.getDescription(), exercise.getWorkout().getId());
     }
 
-    private ExerciseSetResponse toExerciseSetResponse(ExerciseSet exerciseSet) {
-        return new ExerciseSetResponse(
-                exerciseSet.getId(),
-                exerciseSet.getWeight(),
-                exerciseSet.getRepetitions(),
-                exerciseSet.getDescription(),
-                exerciseSet.getExercise().getId()
-        );
+    private ExerciseSetResponse toSetResponse(ExerciseSet set) {
+        return new ExerciseSetResponse(set.getId(), set.getWeight(), set.getRepetitions(), set.getDescription(), set.getExercise().getId());
     }
 
-//    POST
     @PostMapping("/exercises")
     @ResponseStatus(HttpStatus.CREATED)
-    public ExerciseResponse create(@Valid @RequestBody CreateExerciseRequest request) {
-        Exercise exercise = exerciseService.create(request);
-        return toResponse(exercise);
+    public ExerciseResponse create(@Valid @RequestBody CreateExerciseRequest request, HttpServletRequest httpRequest) {
+        return toResponse(exerciseService.create(request, currentUserId(httpRequest)));
     }
 
-//    GET    /exercises/{id}
     @GetMapping("/exercises/{id}")
-    public ExerciseResponse getExerciseById(@PathVariable Long id) {
-        Exercise exercise = exerciseService.getById(id);
-        return toResponse(exercise);
-    }
-    @GetMapping("/exercises/{exerciseId}/sets")
-    public List<ExerciseSetResponse> getAllSetsByExercise(@PathVariable Long exerciseId) {
-        List<ExerciseSet> exerciseSet = exerciseSetService.getAllExerciseSetsByExercise(exerciseId);
-        List<ExerciseSetResponse> exerciseSetResponses = new ArrayList<>();
-        for(ExerciseSet e : exerciseSet){
-            exerciseSetResponses.add(toExerciseSetResponse(e));
-        }
-        return exerciseSetResponses;
+    public ExerciseResponse getById(@PathVariable Long id, HttpServletRequest request) {
+        return toResponse(exerciseService.getById(id, currentUserId(request)));
     }
 
-//    GET    /workouts/{workoutId}/exercises
+    @GetMapping("/exercises/{exerciseId}/sets")
+    public List<ExerciseSetResponse> getSets(@PathVariable Long exerciseId, HttpServletRequest request) {
+        return exerciseSetService.getAllExerciseSetsByExercise(exerciseId, currentUserId(request))
+                .stream().map(this::toSetResponse).toList();
+    }
+
     @GetMapping("/workouts/{workoutId}/exercises")
-    public List<ExerciseResponse> getAllExercises(@PathVariable Long workoutId) {
-        List<Exercise> exercise = exerciseService.getWorkoutExercises(workoutId);
-        List<ExerciseResponse> exerciseResponses = new ArrayList<>();
-        for(Exercise e : exercise) {
-            exerciseResponses.add(toResponse(e));
-        }
-        return exerciseResponses;
+    public List<ExerciseResponse> getAll(@PathVariable Long workoutId, HttpServletRequest request) {
+        return exerciseService.getWorkoutExercises(workoutId, currentUserId(request))
+                .stream().map(this::toResponse).toList();
     }
-//    PUT    /exercises/{id}
+
     @PutMapping("/exercises/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public ExerciseResponse updateExercise(@PathVariable Long id, @Valid @RequestBody UpdateExerciseRequest request) {
-        Exercise exercise = exerciseService.updateById(id, request);
-        return toResponse(exercise);
+    public ExerciseResponse update(@PathVariable Long id, @Valid @RequestBody UpdateExerciseRequest request, HttpServletRequest httpRequest) {
+        return toResponse(exerciseService.updateById(id, request, currentUserId(httpRequest)));
     }
-//    DELETE /exercises/{id}
+
     @DeleteMapping("/exercises/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteExercise(@PathVariable Long id) {
-        exerciseService.deleteById(id);
+    public void delete(@PathVariable Long id, HttpServletRequest request) {
+        exerciseService.deleteById(id, currentUserId(request));
     }
 }

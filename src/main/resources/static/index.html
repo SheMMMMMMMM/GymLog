@@ -1,228 +1,228 @@
 <!doctype html>
 <html lang="uk">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GymLog</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/css/styles.css" />
-    <script type="module" src="/js/app.js"></script>
-  </head>
-  <body>
-    <div class="backdrop"></div>
-    <main class="page-shell">
-      <section class="hero-panel compact-hero">
-        <div class="hero-copy">
-          <p class="eyebrow">GymLog</p>
-          <h1>Train, log, and review your sessions.</h1>
-          <p class="hero-text">A private training workspace for one account.</p>
-        </div>
-      </section>
-
-      <section id="authView" class="auth-grid">
-        <div class="auth-card card-surface">
-          <div class="tabs">
-            <button id="loginTab" class="tab active" type="button">Login</button>
-            <button id="registerTab" class="tab" type="button">Register</button>
-          </div>
-          <div id="authMessage" class="form-message" aria-live="polite"></div>
-
-          <form id="loginForm" class="auth-form">
-            <label>
-              Email
-              <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-            </label>
-            <label>
-              Password
-              <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" minlength="6" required />
-            </label>
-            <button class="primary-button" type="submit">Login</button>
-          </form>
-
-          <form id="registerForm" class="auth-form hidden">
-            <label>
-              Username
-              <input name="username" type="text" autocomplete="username" placeholder="Your name" required />
-            </label>
-            <label>
-              Email
-              <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-            </label>
-            <label>
-              Password
-              <input name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required />
-            </label>
-            <button class="primary-button" type="submit">Create account</button>
-          </form>
-        </div>
-      </section>
-
-      <section id="dashboardView" class="dashboard-grid hidden">
-        <header class="dashboard-header card-surface">
-          <div>
-            <p class="section-label">Dashboard</p>
-            <h2 id="dashboardTitle">Your training workspace</h2>
-            <p id="dashboardSubtitle" class="subtle"></p>
-            <div id="dashboardMessage" class="form-message subtle-message" aria-live="polite"></div>
-          </div>
-          <div class="header-actions">
-            <button id="logoutButton" class="ghost-button" type="button">Logout</button>
-          </div>
-        </header>
-
-        <nav class="dashboard-tabs card-surface" aria-label="Dashboard sections">
-          <button id="workoutsTab" class="dashboard-tab active" type="button">Workouts</button>
-          <button id="profileTab" class="dashboard-tab" type="button">Profile</button>
-        </nav>
-
-        <section class="stats-grid" id="workoutsSummary">
-          <article class="stat-card card-surface">
-            <span>Total workouts</span>
-            <strong id="totalWorkouts">0</strong>
-          </article>
-          <article class="stat-card card-surface">
-            <span>Current profile</span>
-            <strong id="selectedUserName">-</strong>
-          </article>
-          <article class="stat-card card-surface">
-            <span>Total training minutes</span>
-            <strong id="trainingMinutes">0</strong>
-          </article>
-          <article class="stat-card card-surface">
-            <span>Last workout</span>
-            <strong id="latestWorkoutDate">-</strong>
-          </article>
-        </section>
-
-        <section id="workoutsView" class="dashboard-view">
-          <section class="controls-row card-surface">
-            <label>
-              Filter by date
-              <input id="workoutDateFilter" type="date" />
-            </label>
-            <div class="control-buttons">
-              <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
-              <button id="clearFilterButton" class="ghost-button" type="button">Clear filter</button>
-            </div>
-          </section>
-
-          <section class="content-grid">
-            <article class="card-surface panel">
-              <div class="panel-header">
-                <div>
-                  <p class="section-label">Workouts</p>
-                  <h3>Create and manage sessions</h3>
-                </div>
-                <div id="workoutScope" class="scope-badge"></div>
-              </div>
-
-              <form id="workoutForm" class="entity-form">
-                <div class="form-grid">
-                  <label>
-                    Type
-                    <input name="workoutType" type="text" placeholder="Push day" required />
-                  </label>
-                  <label>
-                    Date
-                    <input name="workoutDate" type="date" required />
-                  </label>
-                  <label>
-                    Duration (min)
-                    <input name="durationMinutes" type="number" min="1" step="1" placeholder="60" required />
-                  </label>
-                  <label class="full-width">
-                    Description
-                    <textarea name="workoutDescription" rows="3" placeholder="Notes, intensity, exercises..."></textarea>
-                  </label>
-                </div>
-                <button class="primary-button" type="submit">Save workout</button>
-              </form>
-
-              <div id="workoutList" class="entity-list"></div>
-            </article>
-          </section>
-        </section>
-
-        <section id="profileView" class="dashboard-view hidden">
-          <article class="card-surface panel profile-panel">
-            <div class="panel-header">
-              <div>
-                <p class="section-label">Profile</p>
-                <h3>Private account view</h3>
-              </div>
-              <button id="editProfileButton" class="secondary-button" type="button">Edit profile</button>
-            </div>
-            <div class="profile-summary">
-              <div class="profile-row">
-                <span>Username</span>
-                <strong id="currentProfileUsername">-</strong>
-              </div>
-              <div class="profile-row">
-                <span>Email</span>
-                <strong id="currentProfileEmail">-</strong>
-              </div>
-              <div class="profile-row">
-                <span>ID</span>
-                <strong id="currentProfileId">-</strong>
-              </div>
-            </div>
-          </article>
-        </section>
-      </section>
-    </main>
-
-    <div id="modal" class="modal hidden" aria-hidden="true">
-      <div class="modal-backdrop" data-close-modal="true"></div>
-      <div class="modal-card card-surface">
-        <div class="modal-header">
-          <div>
-            <p id="modalLabel" class="section-label"></p>
-            <h3 id="modalTitle"></h3>
-          </div>
-          <button id="closeModalButton" class="ghost-button" type="button">Close</button>
-        </div>
-        <form id="modalForm" class="entity-form">
-          <div id="modalFields" class="form-grid"></div>
-          <div class="modal-actions">
-            <button class="primary-button" type="submit">Save changes</button>
-          </div>
-        </form>
-      </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymLog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+          rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<div class="backdrop"></div>
+<main class="page-shell">
+  <section class="hero-panel compact-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">GymLog</p>
+      <h1>Train, log, and review your sessions.</h1>
+      <p class="hero-text">A private training workspace for one account.</p>
     </div>
+  </section>
 
-    <template id="workoutFieldsTemplate">
-      <label>
-        Type
-        <input name="workoutType" type="text" required />
-      </label>
-      <label>
-        Date
-        <input name="workoutDate" type="date" required />
-      </label>
-      <label>
-        Duration (min)
-        <input name="durationMinutes" type="number" min="1" step="1" required />
-      </label>
-      <label class="full-width">
-        Description
-        <textarea name="workoutDescription" rows="3"></textarea>
-      </label>
-    </template>
+  <section id="authView" class="auth-grid">
+    <div class="auth-card card-surface">
+      <div class="tabs">
+        <button id="loginTab" class="tab active" type="button">Login</button>
+        <button id="registerTab" class="tab" type="button">Register</button>
+      </div>
+      <div id="authMessage" class="form-message" aria-live="polite"></div>
 
-    <template id="userFieldsTemplate">
-      <label>
-        Username
-        <input name="username" type="text" required />
-      </label>
-      <label>
-        Email
-        <input name="email" type="email" required />
-      </label>
-    </template>
-  </body>
+      <form id="loginForm" class="auth-form">
+        <label>
+          Email
+          <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" minlength="6" required />
+        </label>
+        <button class="primary-button" type="submit">Login</button>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <label>
+          Username
+          <input name="username" type="text" autocomplete="username" placeholder="Your name" required />
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required />
+        </label>
+        <button class="primary-button" type="submit">Create account</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="dashboardView" class="dashboard-grid hidden">
+    <header class="dashboard-header card-surface">
+      <div>
+        <p class="section-label">Dashboard</p>
+        <h2 id="dashboardTitle">Your training workspace</h2>
+        <p id="dashboardSubtitle" class="subtle"></p>
+        <div id="dashboardMessage" class="form-message subtle-message" aria-live="polite"></div>
+      </div>
+      <div class="header-actions">
+        <button id="logoutButton" class="ghost-button" type="button">Logout</button>
+      </div>
+    </header>
+
+    <nav class="dashboard-tabs card-surface" aria-label="Dashboard sections">
+      <button id="workoutsTab" class="dashboard-tab active" type="button">Workouts</button>
+      <button id="profileTab" class="dashboard-tab" type="button">Profile</button>
+    </nav>
+
+    <section class="stats-grid" id="workoutsSummary">
+      <article class="stat-card card-surface">
+        <span>Total workouts</span>
+        <strong id="totalWorkouts">0</strong>
+      </article>
+      <article class="stat-card card-surface">
+        <span>Current profile</span>
+        <strong id="selectedUserName">-</strong>
+      </article>
+      <article class="stat-card card-surface">
+        <span>Total training minutes</span>
+        <strong id="trainingMinutes">0</strong>
+      </article>
+      <article class="stat-card card-surface">
+        <span>Last workout</span>
+        <strong id="latestWorkoutDate">-</strong>
+      </article>
+    </section>
+
+    <section id="workoutsView" class="dashboard-view">
+      <section class="controls-row card-surface">
+        <label>
+          Filter by date
+          <input id="workoutDateFilter" type="date" />
+        </label>
+        <div class="control-buttons">
+          <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+          <button id="clearFilterButton" class="ghost-button" type="button">Clear filter</button>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <article class="card-surface panel">
+          <div class="panel-header">
+            <div>
+              <p class="section-label">Workouts</p>
+              <h3>Create and manage sessions</h3>
+            </div>
+            <div id="workoutScope" class="scope-badge"></div>
+          </div>
+
+          <form id="workoutForm" class="entity-form">
+            <div class="form-grid">
+              <label>
+                Type
+                <input name="workoutType" type="text" placeholder="Push day" required />
+              </label>
+              <label>
+                Date
+                <input name="workoutDate" type="date" required />
+              </label>
+              <label>
+                Duration (min)
+                <input name="durationMinutes" type="number" min="1" step="1" placeholder="60" required />
+              </label>
+              <label class="full-width">
+                Description
+                <textarea name="workoutDescription" rows="3" placeholder="Notes, intensity, exercises..."></textarea>
+              </label>
+            </div>
+            <button class="primary-button" type="submit">Save workout</button>
+          </form>
+
+          <div id="workoutList" class="entity-list"></div>
+        </article>
+      </section>
+    </section>
+
+    <section id="profileView" class="dashboard-view hidden">
+      <article class="card-surface panel profile-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Profile</p>
+            <h3>Private account view</h3>
+          </div>
+          <button id="editProfileButton" class="secondary-button" type="button">Edit profile</button>
+        </div>
+        <div class="profile-summary">
+          <div class="profile-row">
+            <span>Username</span>
+            <strong id="currentProfileUsername">-</strong>
+          </div>
+          <div class="profile-row">
+            <span>Email</span>
+            <strong id="currentProfileEmail">-</strong>
+          </div>
+          <div class="profile-row">
+            <span>ID</span>
+            <strong id="currentProfileId">-</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal="true"></div>
+  <div class="modal-card card-surface">
+    <div class="modal-header">
+      <div>
+        <p id="modalLabel" class="section-label"></p>
+        <h3 id="modalTitle"></h3>
+      </div>
+      <button id="closeModalButton" class="ghost-button" type="button">Close</button>
+    </div>
+    <form id="modalForm" class="entity-form">
+      <div id="modalFields" class="form-grid"></div>
+      <div class="modal-actions">
+        <button class="primary-button" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<template id="workoutFieldsTemplate">
+  <label>
+    Type
+    <input name="workoutType" type="text" required />
+  </label>
+  <label>
+    Date
+    <input name="workoutDate" type="date" required />
+  </label>
+  <label>
+    Duration (min)
+    <input name="durationMinutes" type="number" min="1" step="1" required />
+  </label>
+  <label class="full-width">
+    Description
+    <textarea name="workoutDescription" rows="3"></textarea>
+  </label>
+</template>
+
+<template id="userFieldsTemplate">
+  <label>
+    Username
+    <input name="username" type="text" required />
+  </label>
+  <label>
+    Email
+    <input name="email" type="email" required />
+  </label>
+</template>
+</body>
 </html>

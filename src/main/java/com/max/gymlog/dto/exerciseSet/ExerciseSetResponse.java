@@ -1,10 +1,10 @@
 package com.max.gymlog.dto.exerciseSet;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ExerciseSetResponse {
     private final Long id;
     private final Double weight;

@@ -31,9 +31,9 @@ body {
   font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(71, 149, 255, 0.28), transparent 28%),
-    radial-gradient(circle at top right, rgba(125, 226, 199, 0.2), transparent 24%),
-    linear-gradient(180deg, #050b14 0%, var(--bg) 100%);
+          radial-gradient(circle at top left, rgba(71, 149, 255, 0.28), transparent 28%),
+          radial-gradient(circle at top right, rgba(125, 226, 199, 0.2), transparent 24%),
+          linear-gradient(180deg, #050b14 0%, var(--bg) 100%);
 }
 
 button,
@@ -52,9 +52,9 @@ button {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 20% 20%, rgba(125, 226, 199, 0.12), transparent 16%),
-    radial-gradient(circle at 80% 10%, rgba(255, 184, 108, 0.1), transparent 18%),
-    radial-gradient(circle at 70% 80%, rgba(88, 164, 255, 0.12), transparent 20%);
+          radial-gradient(circle at 20% 20%, rgba(125, 226, 199, 0.12), transparent 16%),
+          radial-gradient(circle at 80% 10%, rgba(255, 184, 108, 0.1), transparent 18%),
+          radial-gradient(circle at 70% 80%, rgba(88, 164, 255, 0.12), transparent 20%);
   filter: blur(18px);
   opacity: 0.9;
 }

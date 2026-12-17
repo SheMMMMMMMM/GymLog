@@ -1,10 +1,10 @@
 package com.max.gymlog.dto.exercise;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ExerciseResponse {
     private final Long id;
     private final String name;

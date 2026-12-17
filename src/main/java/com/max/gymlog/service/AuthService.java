@@ -6,7 +6,7 @@ import com.max.gymlog.dto.TokenResponse;
 import com.max.gymlog.entity.Role;
 import com.max.gymlog.entity.User;
 import com.max.gymlog.exception.EmailAlreadyExistsException;
-import com.max.gymlog.exception.UserNotFoundException;
+import com.max.gymlog.exception.InvalidCredentialsException;
 import com.max.gymlog.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,10 +35,10 @@ public class AuthService{
     }
     public TokenResponse login(LoginRequest req) {
         User user = userRepository.findByEmail(req.getEmail())
-                .orElseThrow(() -> new UserNotFoundException("Invalid credentials"));
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
         boolean passwordMatches = passwordEncoder.matches(req.getPassword(), user.getPasswordHash());
         if(!passwordMatches){
-            throw new UserNotFoundException("Invalid credentials");
+            throw new InvalidCredentialsException("Invalid email or password");
         }
         String token = UUID.randomUUID().toString();
         tokenService.save(token, user.getId());
